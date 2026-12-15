@@ -2,7 +2,7 @@
 -- Cola este ficheiro inteiro no SQL Editor da Supabase e carrega em Run.
 
 -- ===== 001_loja.sql =====
--- Loja da Catarina e do Cris — base de dados
+-- Base de dados da loja
 -- Correr uma vez no SQL Editor da Supabase (New query → colar → Run).
 
 -- Produtos ----------------------------------------------------------------
