@@ -23,6 +23,7 @@ export type Product = {
   description: string;
   category: string;
   tag: string | null;
+  section?: "principal" | "extras";
   price_cents: number;
   stock: number;
   image_url: string | null;

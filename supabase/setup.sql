@@ -299,6 +299,15 @@ create table if not exists store_settings (
   palette        text,
   updated_at     timestamptz not null default now()
 );
+-- As duas secções da loja (nomes e textos editados no painel)
+alter table store_settings add column if not exists sec1_label text;
+alter table store_settings add column if not exists sec1_title text;
+alter table store_settings add column if not exists sec1_text  text;
+alter table store_settings add column if not exists sec2_label text;
+alter table store_settings add column if not exists sec2_title text;
+alter table store_settings add column if not exists sec2_text  text;
+-- Em que secção aparece cada produto: 'principal' (a primeira) ou 'extras' (a segunda)
+alter table products add column if not exists section text not null default 'principal' check (section in ('principal','extras'));
 insert into store_settings (id) values (1) on conflict (id) do nothing;
 alter table store_settings enable row level security;
 drop policy if exists "definicoes visiveis" on store_settings;

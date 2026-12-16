@@ -118,6 +118,63 @@ export default function Store({ products, settings }: { products: Product[]; set
   const isOut = (p: Product) => !(p.made_to_order || p.quiz) && (p.variants?.length ? p.variants.every((x) => x.stock <= 0) : p.stock <= 0);
   const shown = products.filter((p) => cat === "Todos" || p.category === cat).sort((a, b) => Number(isOut(a)) - Number(isOut(b)));
 
+  const list1 = shown.filter((p) => p.section !== "extras");
+  const list2 = shown.filter((p) => p.section === "extras");
+  const card = (p: Product) => {
+              const colors = p.variants ?? [];
+              const v = colors.length ? colors.find((x) => x.id === pick[p.id]) ?? colors.find((x) => x.stock > 0) ?? colors[0] : null;
+              const key = v ? `${p.id}:${v.id}` : p.id;
+              const mto = !!p.made_to_order || !!p.quiz;
+              const real = v ? v.stock : p.stock;
+              const stock = mto ? MTO_MAX : p.backorder ? Math.max(real, MTO_MAX) : real;
+              const inCart = cart[key] || 0;
+              const soldOut = mto ? false : colors.length ? colors.every((x) => x.stock <= 0) : p.stock <= 0;
+              const colorOut = !mto && !!v && v.stock <= 0;
+              const bo = !mto && !!p.backorder && (soldOut || colorOut);
+              const kitPrices = (p.kits ?? []).filter((k) => !k.sold_out).map((k) => k.price_cents);
+              const maxed = inCart >= stock;
+              const img = v?.image_url || p.image_url;
+              return (
+                <article className="pc" key={p.id}>
+                  <div className="im">
+                    {img ? <img src={img} alt={v ? `${p.name} · ${v.name}` : p.name} loading="lazy" /> : <Bottle />}
+                    {p.tag && !soldOut && <span className="tag">{p.tag}</span>}
+                    {soldOut && <div className="out"><span>Esgotado</span></div>}
+                  </div>
+                  <div className="cat">{p.category}</div>
+                  <h3>{p.name}</h3>
+                  {p.description && <p className="desc">{p.description}</p>}
+                  {v && (
+                    <div className="colors">
+                      <span className="cname">Cor: <b>{v.name}</b>{colorOut && !soldOut ? " · esgotada" : ""}</span>
+                      <div className="sw" role="radiogroup" aria-label={`Cores de ${p.name}`}>
+                        {colors.map((c) => (
+                          <button key={c.id} role="radio" aria-checked={c.id === v.id} aria-label={c.stock > 0 ? c.name : `${c.name} (esgotada)`}
+                            className={(c.id === v.id ? "on" : "") + (c.stock <= 0 ? " off" : "")} style={{ background: c.swatch }}
+                            onClick={() => setPick((o) => ({ ...o, [p.id]: c.id }))} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {!mto && !soldOut && !colorOut && real === 1 && <div className="few">Só resta 1 unidade</div>}
+                  {mto && <div className="mto">Por encomenda · entrega em cerca de {p.lead_days ?? 10} dias</div>}
+                  {bo && <div className="mto">Disponível por encomenda · chega em até {leadText(p.backorder_days ?? 21)}</div>}
+                  <div className="row">
+                    {p.quiz && kitPrices.length ? (
+                      <span className="price from"><small>A partir de</small>{(() => { const m = Math.min(...kitPrices); return m % 100 === 0 ? `${m / 100}€` : euros(m); })()}</span>
+                    ) : <span className="price">{euros(p.price_cents)}</span>}
+                    {p.quiz ? (
+                    <button className="btn" disabled={!kitPrices.length} onClick={() => { setQuizFor(p); track("categoria", { target: "Questionário NovAge" }); }}>Fazer o teste</button>
+                    ) : (
+                    <button className="btn" disabled={(!bo && (soldOut || colorOut)) || maxed} onClick={() => { change(key, 1); setOpen(true); track("adicionar", { product_id: p.id, product_name: v ? `${p.name} · ${v.name}` : p.name }); }}>
+                      {bo ? (maxed ? "No carrinho" : "Encomendar") : soldOut || colorOut ? "Esgotado" : maxed ? "No carrinho" : "Adicionar"}
+                    </button>
+                    )}
+                  </div>
+                </article>
+              );
+  };
+
   async function checkout() {
     setBusy(true);
     setError(null);
@@ -188,62 +245,25 @@ export default function Store({ products, settings }: { products: Product[]; set
             <p className="muted">Os primeiros produtos chegam muito em breve.</p>
           </div>
         ) : (
-          <div className="shelf">
-            {shown.map((p) => {
-              const colors = p.variants ?? [];
-              const v = colors.length ? colors.find((x) => x.id === pick[p.id]) ?? colors.find((x) => x.stock > 0) ?? colors[0] : null;
-              const key = v ? `${p.id}:${v.id}` : p.id;
-              const mto = !!p.made_to_order || !!p.quiz;
-              const real = v ? v.stock : p.stock;
-              const stock = mto ? MTO_MAX : p.backorder ? Math.max(real, MTO_MAX) : real;
-              const inCart = cart[key] || 0;
-              const soldOut = mto ? false : colors.length ? colors.every((x) => x.stock <= 0) : p.stock <= 0;
-              const colorOut = !mto && !!v && v.stock <= 0;
-              const bo = !mto && !!p.backorder && (soldOut || colorOut);
-              const kitPrices = (p.kits ?? []).filter((k) => !k.sold_out).map((k) => k.price_cents);
-              const maxed = inCart >= stock;
-              const img = v?.image_url || p.image_url;
-              return (
-                <article className="pc" key={p.id}>
-                  <div className="im">
-                    {img ? <img src={img} alt={v ? `${p.name} · ${v.name}` : p.name} loading="lazy" /> : <Bottle />}
-                    {p.tag && !soldOut && <span className="tag">{p.tag}</span>}
-                    {soldOut && <div className="out"><span>Esgotado</span></div>}
-                  </div>
-                  <div className="cat">{p.category}</div>
-                  <h3>{p.name}</h3>
-                  {p.description && <p className="desc">{p.description}</p>}
-                  {v && (
-                    <div className="colors">
-                      <span className="cname">Cor: <b>{v.name}</b>{colorOut && !soldOut ? " · esgotada" : ""}</span>
-                      <div className="sw" role="radiogroup" aria-label={`Cores de ${p.name}`}>
-                        {colors.map((c) => (
-                          <button key={c.id} role="radio" aria-checked={c.id === v.id} aria-label={c.stock > 0 ? c.name : `${c.name} (esgotada)`}
-                            className={(c.id === v.id ? "on" : "") + (c.stock <= 0 ? " off" : "")} style={{ background: c.swatch }}
-                            onClick={() => setPick((o) => ({ ...o, [p.id]: c.id }))} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {!mto && !soldOut && !colorOut && real === 1 && <div className="few">Só resta 1 unidade</div>}
-                  {mto && <div className="mto">Por encomenda · entrega em cerca de {p.lead_days ?? 10} dias</div>}
-                  {bo && <div className="mto">Disponível por encomenda · chega em até {leadText(p.backorder_days ?? 21)}</div>}
-                  <div className="row">
-                    {p.quiz && kitPrices.length ? (
-                      <span className="price from"><small>A partir de</small>{(() => { const m = Math.min(...kitPrices); return m % 100 === 0 ? `${m / 100}€` : euros(m); })()}</span>
-                    ) : <span className="price">{euros(p.price_cents)}</span>}
-                    {p.quiz ? (
-                    <button className="btn" disabled={!kitPrices.length} onClick={() => { setQuizFor(p); track("categoria", { target: "Questionário NovAge" }); }}>Fazer o teste</button>
-                    ) : (
-                    <button className="btn" disabled={(!bo && (soldOut || colorOut)) || maxed} onClick={() => { change(key, 1); setOpen(true); track("adicionar", { product_id: p.id, product_name: v ? `${p.name} · ${v.name}` : p.name }); }}>
-                      {bo ? (maxed ? "No carrinho" : "Encomendar") : soldOut || colorOut ? "Esgotado" : maxed ? "No carrinho" : "Adicionar"}
-                    </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <>
+            {list1.length > 0 && (
+              <section className="sec">
+                {settings.sec1_label && <span className="eyebrow">{settings.sec1_label}</span>}
+                {settings.sec1_title && <h2 className="sec-h one">{settings.sec1_title}</h2>}
+                {settings.sec1_text && <p className="sec-p">{settings.sec1_text}</p>}
+                <div className="shelf">{list1.map(card)}</div>
+              </section>
+            )}
+            {list1.length > 0 && list2.length > 0 && <hr className="sec-line" />}
+            {list2.length > 0 && (
+              <section className="sec">
+                {settings.sec2_label && <span className="eyebrow">{settings.sec2_label}</span>}
+                {settings.sec2_title && <h2 className="sec-h">{settings.sec2_title}</h2>}
+                {settings.sec2_text && <p className="sec-p">{settings.sec2_text}</p>}
+                <div className="shelf sm">{list2.map(card)}</div>
+              </section>
+            )}
+          </>
         )}
         <footer className="foot">
           <span>© {settings.store_name}</span>

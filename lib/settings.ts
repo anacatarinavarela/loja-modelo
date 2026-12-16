@@ -10,6 +10,12 @@ export type Settings = {
   seal: string;
   shipping_cents: number;
   palette: string;
+  sec1_label: string;
+  sec1_title: string;
+  sec1_text: string;
+  sec2_label: string;
+  sec2_title: string;
+  sec2_text: string;
 };
 
 export const DEFAULTS: Settings = {
@@ -21,6 +27,12 @@ export const DEFAULTS: Settings = {
   seal: "Testado e aprovado por mim",
   shipping_cents: 350,
   palette: "terracota",
+  sec1_label: "Os meus essenciais",
+  sec1_title: "O meu kit de todos os dias",
+  sec1_text: "Os produtos que uso todos os dias e que recomendo a toda a gente.",
+  sec2_label: "Extras que adoro",
+  sec2_title: "Outros favoritos",
+  sec2_text: "Vão aparecendo e vão mudando: os achados de que gosto.",
 };
 
 // Cada conjunto de cores: escuro, principal, claro, fundo e linhas

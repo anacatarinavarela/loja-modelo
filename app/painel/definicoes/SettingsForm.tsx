@@ -45,7 +45,7 @@ export default function SettingsForm({ settings, palettes }: { settings: Setting
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     start(async () => {
-      const r = await saveSettings({ store_name: f.store_name, badge: f.badge, title: f.title, text: f.text, seal: f.seal, photo_url: f.photo_url, shipping: f.shipping, palette: f.palette });
+      const r = await saveSettings({ store_name: f.store_name, badge: f.badge, title: f.title, text: f.text, seal: f.seal, photo_url: f.photo_url, shipping: f.shipping, palette: f.palette, sec1_label: f.sec1_label, sec1_title: f.sec1_title, sec1_text: f.sec1_text, sec2_label: f.sec2_label, sec2_title: f.sec2_title, sec2_text: f.sec2_text });
       setMsg(r.error ? { err: r.error } : { ok: "Guardado. A loja já mostra as alterações." });
     });
   }
@@ -55,15 +55,30 @@ export default function SettingsForm({ settings, palettes }: { settings: Setting
       <label>Nome da loja
         <input required value={f.store_name} onChange={(e) => set("store_name", e.target.value)} placeholder="Ex.: Beleza by Joana" />
       </label>
-      <label>Frase pequena por cima do título
+      <label>Frase pequena por cima do título (opcional)
         <input value={f.badge} onChange={(e) => set("badge", e.target.value)} placeholder="Ex.: Os meus produtos preferidos" />
       </label>
       <label>Título da página
         <input required value={f.title} onChange={(e) => set("title", e.target.value)} />
       </label>
-      <label>Texto de apresentação
+      <label>Subtítulo (opcional)
         <textarea value={f.text} onChange={(e) => set("text", e.target.value)} />
       </label>
+      {([1, 2] as const).map((n) => (
+        <div className="colorsbox" key={n}>
+          <b>{n === 1 ? "Secção principal (aparece primeiro)" : "Secção adicional (aparece por baixo)"}</b>
+          <span className="hint">{n === 1 ? "Ex.: o teu kit principal, os produtos que mais recomendas." : "Ex.: produtos extra, que vão aparecendo."} Em cada produto escolhes a secção onde ele aparece.</span>
+          <label>Frase pequena
+            <input value={f[`sec${n}_label`]} onChange={(e) => set(`sec${n}_label`, e.target.value)} placeholder={n === 1 ? "Ex.: O meu kit" : "Ex.: Extras que adoro"} />
+          </label>
+          <label>Nome da secção
+            <input value={f[`sec${n}_title`]} onChange={(e) => set(`sec${n}_title`, e.target.value)} placeholder={n === 1 ? "Ex.: #jovenspormaistempo" : "Ex.: Para te sentires jovem por mais tempo"} />
+          </label>
+          <label>Texto da secção
+            <textarea value={f[`sec${n}_text`]} onChange={(e) => set(`sec${n}_text`, e.target.value)} />
+          </label>
+        </div>
+      ))}
       <div className="colorsbox">
         <b>Fotografia do topo</b>
         <div className="imgpick">

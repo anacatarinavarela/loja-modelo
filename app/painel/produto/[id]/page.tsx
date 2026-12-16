@@ -5,6 +5,7 @@ import type { Product } from "@/lib/shop";
 import Shell from "../../Shell";
 import { countToShip } from "../../data";
 import ProductForm from "./ProductForm";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +20,11 @@ export default async function EditProduct({ params }: { params: Promise<{ id: st
     const { product_variants, kit_options, ...rest } = data;
     product = { ...rest, kits: kit_options ?? [], variants: ((product_variants ?? []) as NonNullable<Product["variants"]>).sort((a, b) => a.position - b.position) } as Product;
   }
+  const s = await getSettings();
   return (
     <Shell tab="produtos" toShip={await countToShip()} title={product ? "Editar produto" : "Novo produto"}>
       <a href="/painel" className="muted" style={{ textDecoration: "none" }}>← Voltar aos produtos</a>
-      <div className="box"><ProductForm key={product?.id ?? "novo"} product={product} /></div>
+      <div className="box"><ProductForm key={product?.id ?? "novo"} product={product} secs={[s.sec1_title, s.sec2_title]} /></div>
     </Shell>
   );
 }

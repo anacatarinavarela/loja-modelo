@@ -13,6 +13,7 @@ export type ProductInput = {
   description: string;
   category: string;
   tag: string | null;
+  section?: string;
   price: string;          // em euros, como a administradora escreve ("12,90")
   stock: number;
   image_url: string | null;
@@ -51,6 +52,7 @@ export async function saveProduct(input: ProductInput): Promise<{ error?: string
     description: input.description.trim().slice(0, 400),
     category: (CATEGORIES as readonly string[]).includes(input.category) ? input.category : CATEGORIES[0],
     tag: input.tag && (TAGS as readonly string[]).includes(input.tag) ? input.tag : null,
+    section: input.section === "extras" ? "extras" : "principal",
     price_cents,
     stock,
     image_url: input.image_url || null,
@@ -169,7 +171,7 @@ export async function signOut() {
   redirect("/painel/entrar");
 }
 
-export type SettingsInput = { store_name: string; badge: string; title: string; text: string; seal: string; photo_url: string | null; shipping: string; palette: string };
+export type SettingsInput = { store_name: string; badge: string; title: string; text: string; seal: string; photo_url: string | null; shipping: string; palette: string; sec1_label?: string; sec1_title?: string; sec1_text?: string; sec2_label?: string; sec2_title?: string; sec2_text?: string };
 
 export async function saveSettings(input: SettingsInput): Promise<{ error?: string }> {
   await requireAdmin();
@@ -182,6 +184,8 @@ export async function saveSettings(input: SettingsInput): Promise<{ error?: stri
   const { error } = await createAdminClient().from("store_settings").upsert({
     id: 1, store_name: name.slice(0, 60), badge: input.badge.trim().slice(0, 80), title: input.title.trim().slice(0, 140),
     text: input.text.trim().slice(0, 400), seal: input.seal.trim().slice(0, 60), photo_url: input.photo_url || null,
+    sec1_label: (input.sec1_label ?? "").trim().slice(0, 40), sec1_title: (input.sec1_title ?? "").trim().slice(0, 80), sec1_text: (input.sec1_text ?? "").trim().slice(0, 200),
+    sec2_label: (input.sec2_label ?? "").trim().slice(0, 40), sec2_title: (input.sec2_title ?? "").trim().slice(0, 80), sec2_text: (input.sec2_text ?? "").trim().slice(0, 200),
     shipping_cents: ship, palette: input.palette in PALETTES ? input.palette : "terracota", updated_at: new Date().toISOString(),
   });
   if (error) return { error: "Não foi possível guardar. Tenta outra vez." };

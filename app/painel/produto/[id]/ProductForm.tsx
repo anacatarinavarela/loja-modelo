@@ -29,14 +29,14 @@ async function uploadPhoto(file: File): Promise<string> {
   return up.publicUrl!;
 }
 
-export default function ProductForm({ product }: { product: Product | null }) {
+export default function ProductForm({ product, secs }: { product: Product | null; secs: [string, string] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const blank = {
-    name: "", description: "", category: CATEGORIES[0] as string, tag: "", price: "", stock: 1,
+    name: "", description: "", category: CATEGORIES[0] as string, tag: "", section: "principal", price: "", stock: 1,
     image_url: "", active: true, position: 0, made_to_order: false, lead_days: 10, quiz: false, backorder: true, backorder_days: 21,
   };
   const [colors, setColors] = useState<Color[]>((product?.variants ?? []).map((v) => ({ id: v.id, name: v.name, swatch: v.swatch, image_url: v.image_url, stock: v.stock })));
@@ -57,6 +57,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
     description: product?.description ?? "",
     category: product?.category ?? CATEGORIES[0],
     tag: product?.tag ?? "",
+    section: (product?.section ?? "principal") as string,
     price: product ? (product.price_cents / 100).toFixed(2).replace(".", ",") : "",
     stock: product?.stock ?? 1,
     image_url: product?.image_url ?? "",
@@ -159,6 +160,13 @@ export default function ProductForm({ product }: { product: Product | null }) {
           </select>
         </label>
       </div>
+      <label>Em que secção da loja aparece?
+        <select value={f.section} onChange={(e) => set("section", e.target.value)}>
+          <option value="principal">Secção principal{secs[0] ? ` · ${secs[0]}` : ""}</option>
+          <option value="extras">Secção adicional{secs[1] ? ` · ${secs[1]}` : ""}</option>
+        </select>
+        <span className="hint">A secção principal aparece primeiro na loja; a adicional aparece por baixo. Os nomes mudam-se em «A minha loja».</span>
+      </label>
       <div className="colorsbox">
         <b>Entrega</b>
         <label className="check">
