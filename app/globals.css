@@ -174,7 +174,7 @@ form.f { display: grid; gap: 14px; }
 .pc .sw button.on { box-shadow: 0 0 0 2.5px var(--b); }
 .pc .sw button.txt { width: auto; height: 40px; border-radius: 999px; padding: 0 16px; background: #fff; color: var(--p); font: inherit; font-size: .9rem; font-weight: 600; border: 0; }
 .pc .sw button.txt.on { background: var(--p); color: #fff; box-shadow: none; }
-.pc .sw button.txt.off { opacity: .55; }
+.pc .sw button.txt.off:not(.on) { opacity: .55; }
 .pc .sw button.txt.off::after { display: none; }
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
 .seg button { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font: inherit; cursor: pointer; }
