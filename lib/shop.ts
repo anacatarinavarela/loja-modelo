@@ -24,6 +24,7 @@ export type Product = {
   category: string;
   tag: string | null;
   section?: "principal" | "extras";
+  option_kind?: "cor" | "versao";
   price_cents: number;
   stock: number;
   image_url: string | null;

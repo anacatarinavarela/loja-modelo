@@ -14,6 +14,7 @@ export type ProductInput = {
   category: string;
   tag: string | null;
   section?: string;
+  option_kind?: string;
   price: string;          // em euros, como a administradora escreve ("12,90")
   stock: number;
   image_url: string | null;
@@ -53,6 +54,7 @@ export async function saveProduct(input: ProductInput): Promise<{ error?: string
     category: (CATEGORIES as readonly string[]).includes(input.category) ? input.category : CATEGORIES[0],
     tag: input.tag && (TAGS as readonly string[]).includes(input.tag) ? input.tag : null,
     section: input.section === "extras" ? "extras" : "principal",
+    option_kind: input.option_kind === "versao" ? "versao" : "cor",
     price_cents,
     stock,
     image_url: input.image_url || null,

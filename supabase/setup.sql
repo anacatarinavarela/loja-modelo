@@ -307,6 +307,8 @@ alter table store_settings add column if not exists sec2_label text;
 alter table store_settings add column if not exists sec2_title text;
 alter table store_settings add column if not exists sec2_text  text;
 -- Em que secção aparece cada produto: 'principal' (a primeira) ou 'extras' (a segunda)
+-- Opções de cada produto: 'cor' (bolinhas de cor) ou 'versao' (nomes, ex.: Mulher / Homem)
+alter table products add column if not exists option_kind text not null default 'cor' check (option_kind in ('cor','versao'));
 alter table products add column if not exists section text not null default 'principal' check (section in ('principal','extras'));
 insert into store_settings (id) values (1) on conflict (id) do nothing;
 alter table store_settings enable row level security;

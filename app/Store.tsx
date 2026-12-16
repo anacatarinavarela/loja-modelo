@@ -146,12 +146,12 @@ export default function Store({ products, settings }: { products: Product[]; set
                   {p.description && <p className="desc">{p.description}</p>}
                   {v && (
                     <div className="colors">
-                      <span className="cname">Cor: <b>{v.name}</b>{colorOut && !soldOut ? " · esgotada" : ""}</span>
-                      <div className="sw" role="radiogroup" aria-label={`Cores de ${p.name}`}>
+                      <span className="cname">{p.option_kind === "versao" ? "Versão" : "Cor"}: <b>{v.name}</b>{colorOut && !soldOut ? " · esgotada" : ""}</span>
+                      <div className="sw" role="radiogroup" aria-label={`${p.option_kind === "versao" ? "Versões" : "Cores"} de ${p.name}`}>
                         {colors.map((c) => (
                           <button key={c.id} role="radio" aria-checked={c.id === v.id} aria-label={c.stock > 0 ? c.name : `${c.name} (esgotada)`}
-                            className={(c.id === v.id ? "on" : "") + (c.stock <= 0 ? " off" : "")} style={{ background: c.swatch }}
-                            onClick={() => setPick((o) => ({ ...o, [p.id]: c.id }))} />
+                            className={(c.id === v.id ? "on" : "") + (c.stock <= 0 ? " off" : "") + (p.option_kind === "versao" ? " txt" : "")} style={p.option_kind === "versao" ? undefined : { background: c.swatch }}
+                            onClick={() => setPick((o) => ({ ...o, [p.id]: c.id }))}>{p.option_kind === "versao" ? c.name : null}</button>
                         ))}
                       </div>
                     </div>
