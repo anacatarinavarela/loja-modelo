@@ -189,35 +189,7 @@ export default function ProductForm({ product, secs }: { product: Product | null
             </label>
           )}
         </>)}
-        <label className="check">
-          <input type="checkbox" checked={f.quiz} onChange={(e) => set("quiz", e.target.checked)} /> Kit com questionário de rotina de rosto (a cliente responde e a loja recomenda o kit)
-        </label>
       </div>
-      {f.quiz && (
-        <div className="colorsbox">
-          <b>Kits do questionário</b>
-          <span className="hint">Um kit por resultado. Quem está na menopausa recebe sempre o kit Restore. A textura dos cremes (de dia e de noite) que a cliente escolher aparece na rotina e na encomenda.</span>
-          {KIT_LINES.map((l) => {
-            const k = kits.find((x) => x.line === l.line)!;
-            return (
-              <div key={l.line} className="box" style={{ display: "grid", gap: 10, boxShadow: "none", border: "1.5px solid var(--line)" }}>
-                <b>{l.label} <span className="hint">· {l.goal}</span></b>
-                <div className="imgpick">
-                  <label className="th" style={{ width: 72, height: 72, cursor: "pointer" }}>
-                    {k.image_url ? <img src={k.image_url} alt="" /> : <span>{kitBusy === l.line ? "…" : "+ foto"}</span>}
-                    <input type="file" accept="image/*" style={{ display: "none" }} disabled={kitBusy !== null} onChange={(e) => onKitImage(l.line, e)} />
-                  </label>
-                  <div style={{ display: "grid", gap: 8, flex: 1 }}>
-                    <input aria-label={`Nome do kit ${l.label}`} placeholder={`Nome (ex.: Kit ${l.label})`} value={k.name} onChange={(e) => setKit(l.line, "name", e.target.value)} />
-                    <input aria-label={`Preço do kit ${l.label}`} inputMode="decimal" placeholder="Preço (€)" value={k.price} onChange={(e) => setKit(l.line, "price", e.target.value)} style={{ maxWidth: 160 }} />
-                  </div>
-                </div>
-                <textarea aria-label={`O que inclui o kit ${l.label}`} placeholder={"O que inclui (um produto por linha), ex.:\nGel de limpeza Refresh\nSérum ...\nCreme de olhos ..."} value={k.description} onChange={(e) => setKit(l.line, "description", e.target.value)} />
-              </div>
-            );
-          })}
-        </div>
-      )}
       <div className="two">
         {!f.quiz && <label>Preço (€)
           <input required inputMode="decimal" value={f.price} onChange={(e) => set("price", e.target.value)} placeholder="12,90" />
