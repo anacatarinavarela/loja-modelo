@@ -182,17 +182,17 @@ export default function ProductForm({ product, secs }: { product: Product | null
         )}
         {!f.made_to_order && !f.quiz && (<>
           <label className="check">
-            <input type="checkbox" checked={f.backorder} onChange={(e) => set("backorder", e.target.checked)} /> Quando esgotar, aceitar encomendas (peço à Oriflame depois da compra)
+            <input type="checkbox" checked={f.backorder} onChange={(e) => set("backorder", e.target.checked)} /> Quando esgotar, aceitar encomendas (peço à marca depois da compra)
           </label>
           {f.backorder && (
             <label>Prazo quando é por encomenda (dias)
               <input type="number" min={1} max={90} inputMode="numeric" value={f.backorder_days} onChange={(e) => set("backorder_days", e.target.value)} style={{ maxWidth: 160 }} />
-              <span className="hint">21 dias aparece na loja como “até 3 semanas”. Desmarca se o produto estiver mesmo esgotado na Oriflame.</span>
+              <span className="hint">21 dias aparece na loja como “até 3 semanas”. Desmarca se o produto estiver mesmo esgotado na marca.</span>
             </label>
           )}
         </>)}
         <label className="check">
-          <input type="checkbox" checked={f.quiz} onChange={(e) => set("quiz", e.target.checked)} /> Kit com questionário NovAge (a cliente responde e a loja recomenda o kit)
+          <input type="checkbox" checked={f.quiz} onChange={(e) => set("quiz", e.target.checked)} /> Kit com questionário de rotina de rosto (a cliente responde e a loja recomenda o kit)
         </label>
       </div>
       {f.quiz && (
@@ -210,7 +210,7 @@ export default function ProductForm({ product, secs }: { product: Product | null
                     <input type="file" accept="image/*" style={{ display: "none" }} disabled={kitBusy !== null} onChange={(e) => onKitImage(l.line, e)} />
                   </label>
                   <div style={{ display: "grid", gap: 8, flex: 1 }}>
-                    <input aria-label={`Nome do kit ${l.label}`} placeholder={`Nome (ex.: Kit NovAge+ ${l.label})`} value={k.name} onChange={(e) => setKit(l.line, "name", e.target.value)} />
+                    <input aria-label={`Nome do kit ${l.label}`} placeholder={`Nome (ex.: Kit ${l.label})`} value={k.name} onChange={(e) => setKit(l.line, "name", e.target.value)} />
                     <input aria-label={`Preço do kit ${l.label}`} inputMode="decimal" placeholder="Preço (€)" value={k.price} onChange={(e) => setKit(l.line, "price", e.target.value)} style={{ maxWidth: 160 }} />
                   </div>
                 </div>

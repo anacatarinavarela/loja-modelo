@@ -49,7 +49,7 @@ export type KitOption = {
   sold_out?: boolean;
 };
 
-// Questionário NovAge ------------------------------------------------------------
+// Questionário de rotina ------------------------------------------------------------
 export type KitLine = "blemish" | "bright" | "wrinkle" | "lift" | "restore";
 export const KIT_LINES: { line: KitLine; label: string; goal: string }[] = [
   { line: "blemish", label: "Blemish + Age Defy", goal: "Prevenir rugas e minimizar o acne pontual" },

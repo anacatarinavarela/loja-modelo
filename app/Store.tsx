@@ -164,7 +164,7 @@ export default function Store({ products, settings }: { products: Product[]; set
                       <span className="price from"><small>A partir de</small>{(() => { const m = Math.min(...kitPrices); return m % 100 === 0 ? `${m / 100}€` : euros(m); })()}</span>
                     ) : <span className="price">{euros(p.price_cents)}</span>}
                     {p.quiz ? (
-                    <button className="btn" disabled={!kitPrices.length} onClick={() => { setQuizFor(p); track("categoria", { target: "Questionário NovAge" }); }}>Fazer o teste</button>
+                    <button className="btn" disabled={!kitPrices.length} onClick={() => { setQuizFor(p); track("categoria", { target: "Questionário de rotina" }); }}>Fazer o teste</button>
                     ) : (
                     <button className="btn" disabled={(!bo && (soldOut || colorOut)) || maxed} onClick={() => { change(key, 1); setOpen(true); track("adicionar", { product_id: p.id, product_name: v ? `${p.name} · ${v.name}` : p.name }); }}>
                       {bo ? (maxed ? "No carrinho" : "Encomendar") : soldOut || colorOut ? "Esgotado" : maxed ? "No carrinho" : "Adicionar"}

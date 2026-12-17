@@ -199,10 +199,10 @@ grant execute on function release_items(jsonb) to service_role;
 
 
 -- ===== 004_kit_questionario.sql =====
--- Produtos por encomenda e kit com questionário (ex.: Kit NovAge personalizado)
+-- Produtos por encomenda e kit com questionário (ex.: kit de rotina personalizado)
 alter table products add column if not exists made_to_order boolean not null default false; -- sem stock: encomenda-se ao fornecedor
 alter table products add column if not exists lead_days integer not null default 10;        -- dias até chegar a casa
-alter table products add column if not exists quiz boolean not null default false;          -- tem questionário NovAge
+alter table products add column if not exists quiz boolean not null default false;          -- tem questionário de rotina
 
 -- Um kit por linha: blemish (juventude + acne), wrinkle (rugas), lift (flacidez), restore (menopausa)
 create table if not exists kit_options (
@@ -281,7 +281,7 @@ alter table kit_options add column if not exists sold_out boolean not null defau
 
 
 -- ===== 007_encomenda_quando_esgotado.sql =====
--- Produtos esgotados que se podem encomendar à Oriflame
+-- Produtos esgotados que se podem encomendar à marca
 alter table products add column if not exists backorder boolean not null default true;
 alter table products add column if not exists backorder_days integer not null default 21;
 
