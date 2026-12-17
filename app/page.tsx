@@ -10,7 +10,7 @@ export default async function Home() {
   const db = createAdminClient();
   const { data } = await db
     .from("products")
-    .select("id,name,description,category,tag,section,option_kind,price_cents,stock,image_url,active,position,made_to_order,lead_days,backorder,backorder_days,quiz,product_variants(id,name,swatch,image_url,stock,position),kit_options(id,line,name,description,price_cents,image_url,sold_out)")
+    .select("id,name,description,category,tag,section,price_cents,stock,image_url,active,position,made_to_order,lead_days,backorder,backorder_days,quiz,product_variants(id,name,swatch,image_url,stock,position),kit_options(id,line,name,description,price_cents,image_url,sold_out)")
     .eq("active", true)
     .order("position", { ascending: true })
     .order("created_at", { ascending: false });

@@ -36,7 +36,7 @@ export default function ProductForm({ product, secs }: { product: Product | null
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const blank = {
-    name: "", description: "", category: CATEGORIES[0] as string, tag: "", section: "principal", option_kind: "cor", price: "", stock: 1,
+    name: "", description: "", category: CATEGORIES[0] as string, tag: "", section: "principal", price: "", stock: 1,
     image_url: "", active: true, position: 0, made_to_order: false, lead_days: 10, quiz: false, backorder: true, backorder_days: 21,
   };
   const [colors, setColors] = useState<Color[]>((product?.variants ?? []).map((v) => ({ id: v.id, name: v.name, swatch: v.swatch, image_url: v.image_url, stock: v.stock })));
@@ -58,7 +58,6 @@ export default function ProductForm({ product, secs }: { product: Product | null
     category: product?.category ?? CATEGORIES[0],
     tag: product?.tag ?? "",
     section: (product?.section ?? "principal") as string,
-    option_kind: (product?.option_kind ?? "cor") as string,
     price: product ? (product.price_cents / 100).toFixed(2).replace(".", ",") : "",
     stock: product?.stock ?? 1,
     image_url: product?.image_url ?? "",
@@ -85,7 +84,6 @@ export default function ProductForm({ product, secs }: { product: Product | null
     setKitBusy(null);
     e.target.value = "";
   }
-  const ver = f.option_kind === "versao";
   const set = (k: keyof typeof f, v: string | number | boolean) => { setSaved(null); setF((o) => ({ ...o, [k]: v })); };
 
   async function onImage(e: React.ChangeEvent<HTMLInputElement>) {
@@ -230,18 +228,14 @@ export default function ProductForm({ product, secs }: { product: Product | null
           </label>
         ) : (
           <label>Unidades disponíveis
-            <span className="hint" style={{ minHeight: 48, display: "flex", alignItems: "center" }}>{totalColors} no total, contadas por {ver ? "versão" : "cor"} (em baixo)</span>
+            <span className="hint" style={{ minHeight: 48, display: "flex", alignItems: "center" }}>{totalColors} no total, contadas por cor (em baixo)</span>
           </label>
         )}
       </div>
       {!f.quiz && <div className="colorsbox">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <b>{ver ? "Versões" : "Cores"}</b>
-          <span className="hint">{ver ? "Ex.: Mulher e Homem. A cliente escolhe a versão; cada uma tem a sua foto e as suas unidades." : "Só se o produto tiver várias cores. Cada cor tem as suas unidades."}</span>
-        </div>
-        <div className="seg" role="radiogroup" aria-label="Tipo de opções">
-          <button type="button" role="radio" aria-checked={!ver} className={!ver ? "on" : ""} onClick={() => set("option_kind", "cor")}>Cores (bolinhas)</button>
-          <button type="button" role="radio" aria-checked={ver} className={ver ? "on" : ""} onClick={() => set("option_kind", "versao")}>Versões com nome (ex.: Mulher / Homem)</button>
+          <b>Cores</b>
+          <span className="hint">Só se o produto tiver várias cores. Cada cor tem as suas unidades.</span>
         </div>
         {colors.map((c, i) => (
           <div className="crow" key={c.id ?? `n${i}`}>
@@ -249,13 +243,13 @@ export default function ProductForm({ product, secs }: { product: Product | null
               {c.image_url ? <img src={c.image_url} alt="" /> : <span>{colorBusy === i ? "…" : "+ foto"}</span>}
               <input type="file" accept="image/*" style={{ display: "none" }} disabled={colorBusy !== null} onChange={(e) => onColorImage(i, e)} />
             </label>
-            {ver ? <span className="pickc" aria-hidden="true" /> : <input type="color" aria-label="Cor da bolinha" value={c.swatch} onChange={(e) => setColor(i, "swatch", e.target.value)} className="pickc" />}
-            <input aria-label={ver ? "Nome da versão" : "Nome da cor"} placeholder={ver ? "Nome da versão (ex.: Mulher)" : "Nome da cor (ex.: Rosa nude)"} value={c.name} onChange={(e) => setColor(i, "name", e.target.value)} />
+            <input type="color" aria-label="Cor da bolinha" value={c.swatch} onChange={(e) => setColor(i, "swatch", e.target.value)} className="pickc" />
+            <input aria-label="Nome da cor" placeholder="Nome da cor (ex.: Rosa nude)" value={c.name} onChange={(e) => setColor(i, "name", e.target.value)} />
             <input aria-label="Unidades desta cor" type="number" min={0} inputMode="numeric" value={c.stock} onChange={(e) => setColor(i, "stock", e.target.value)} className="units" />
             <button type="button" className="x" aria-label={`Tirar a cor ${c.name}`} onClick={() => { setSaved(null); setColors((o) => o.filter((_, j) => j !== i)); }}>×</button>
           </div>
         ))}
-        <button type="button" className="btn line small" style={{ justifySelf: "start" }} onClick={() => { setSaved(null); setColors((o) => [...o, { name: "", swatch: "#C0562B", image_url: null, stock: 1 }]); }}>{ver ? "+ Adicionar versão" : "+ Adicionar cor"}</button>
+        <button type="button" className="btn line small" style={{ justifySelf: "start" }} onClick={() => { setSaved(null); setColors((o) => [...o, { name: "", swatch: "#C0562B", image_url: null, stock: 1 }]); }}>+ Adicionar cor</button>
       </div>}
       <label>Ordem na loja <span className="hint">Os números mais baixos aparecem primeiro</span>
         <input type="number" inputMode="numeric" value={f.position} onChange={(e) => set("position", e.target.value)} />
